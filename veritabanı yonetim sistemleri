@@ -1,0 +1,108 @@
+-- =====================================================================
+-- VERİTABANI YÖNETİM SİSTEMLERİ PROJESİ - TEK DOSYA ÇÖZÜMÜ
+-- Konu: E-Ticaret Otomasyonu
+-- =====================================================================
+
+-- 0. Veritabanı Oluşturma ve Seçme (İsteğe bağlı, mevcut DB'de de çalıştırabilirsiniz)
+-- CREATE DATABASE EticaretProje;
+-- USE EticaretProje;
+
+-- =====================================================================
+-- 1. TABLO OLUŞTURMA KOMUTLARI (CREATE TABLE)
+-- =====================================================================
+
+-- Kategoriler Tablosu
+CREATE TABLE Kategoriler (
+    kategori_id INT PRIMARY KEY IDENTITY(1,1),
+    kategori_adi VARCHAR(50) NOT NULL
+);
+
+-- Müşteriler Tablosu
+CREATE TABLE Musteriler (
+    musteri_id INT PRIMARY KEY IDENTITY(1,1),
+    ad VARCHAR(50) NOT NULL,
+    soyad VARCHAR(50) NOT NULL,
+    email VARCHAR(100) UNIQUE,
+    kayit_tarihi DATE DEFAULT GETDATE()
+);
+
+-- Ürünler Tablosu (Kategoriler tablosuna yabancı anahtar ile bağlı)
+CREATE TABLE Urunler (
+    urun_id INT PRIMARY KEY IDENTITY(1,1),
+    urun_adi VARCHAR(100) NOT NULL,
+    fiyat DECIMAL(10,2) NOT NULL,
+    stok INT NOT NULL,
+    kategori_id INT,
+    FOREIGN KEY (kategori_id) REFERENCES Kategoriler(kategori_id)
+);
+
+-- Siparişler Tablosu (Müşteriler tablosuna yabancı anahtar ile bağlı)
+CREATE TABLE Siparisler (
+    siparis_id INT PRIMARY KEY IDENTITY(1,1),
+    musteri_id INT,
+    siparis_tarihi DATETIME DEFAULT GETDATE(),
+    toplam_tutar DECIMAL(10,2),
+    FOREIGN KEY (musteri_id) REFERENCES Musteriler(musteri_id)
+);
+
+-- =====================================================================
+-- 2. VERİ EKLEME KOMUTLARI (INSERT INTO)
+-- =====================================================================
+
+-- Kategorileri Ekle
+INSERT INTO Kategoriler (kategori_adi) VALUES 
+('Elektronik'), 
+('Giyim'), 
+('Kırtasiye');
+
+-- Müşterileri Ekle
+INSERT INTO Musteriler (ad, soyad, email) VALUES 
+('Ahmet', 'Yılmaz', 'ahmet@email.com'),
+('Ayşe', 'Demir', 'ayse@email.com'),
+('Mehmet', 'Kaya', 'mehmet@email.com');
+
+-- Ürünleri Ekle
+INSERT INTO Urunler (urun_adi, fiyat, stok, kategori_id) VALUES 
+('Laptop', 25000.00, 10, 1),
+('T-Shirt', 350.00, 50, 2),
+('Defter', 75.00, 100, 3);
+
+-- Siparişleri Ekle
+INSERT INTO Siparisler (musteri_id, toplam_tutar) VALUES 
+(1, 25000.00),
+(2, 350.00),
+(1, 75.00);
+
+-- =====================================================================
+-- 3. SORGULAR, JOIN VE KÜMELEME FONKSİYONLARI (SELECT)
+-- =====================================================================
+
+-- A) JOIN SORGULARI
+-- Hangi siparişi hangi müşterinin verdiğini ve tutarını listeleme (INNER JOIN)
+SELECT s.siparis_id, m.ad, m.soyad, s.toplam_tutar, s.siparis_tarihi
+FROM Siparisler s
+JOIN Musteriler m ON s.musteri_id = m.musteri_id;
+
+-- Ürünleri ve ait oldukları kategorileri listeleme
+SELECT u.urun_id, u.urun_adi, u.fiyat, k.kategori_adi
+FROM Urunler u
+JOIN Kategoriler k ON u.kategori_id = k.kategori_id;
+
+
+-- B) KÜMELEME FONKSİYONLARI (COUNT, SUM, AVG, MAX, MIN ve GROUP BY)
+-- Toplam ürün sayısı ve ürünlerin ortalama fiyatı
+SELECT 
+    COUNT(*) AS ToplamUrunSayisi, 
+    AVG(fiyat) AS OrtalamaFiyat,
+    MAX(fiyat) AS EnPahaliUrun,
+    MIN(fiyat) AS EnUcuzUrun
+FROM Urunler;
+
+-- Her müşterinin yaptığı toplam harcamayı gruplayarak bulma
+SELECT 
+    m.ad, 
+    m.soyad, 
+    SUM(s.toplam_tutar) AS ToplamHarcama
+FROM Musteriler m
+JOIN Siparisler s ON m.musteri_id = s.musteri_id
+GROUP BY m.ad, m.soyad;
