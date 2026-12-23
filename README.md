@@ -18,8 +18,12 @@ Bu proje, bir e-ticaret sisteminin temel veritabanı yönetim süreçlerini mode
 - `er_diagram.png`: Veritabanı tablolarının ilişkilerini gösteren ER Diyagramı şeması.
 
 ## Ekip Üyeleri
-- **[Adınız Soyadınız]** - [Öğrenci Numaranız]
-- **[Ekip Arkadaşınızın Adı]** - [Öğrenci Numaranız]
+beykuş
+roben
+uguş
+irfış
+
+
 
 ---
 *Not: Bu proje, Veritabanı Yönetim Sistemleri dersi kapsamında değerlendirme amacıyla hazırlanmıştır.*
